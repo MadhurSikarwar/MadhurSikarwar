@@ -462,26 +462,30 @@ def honor(x,y,filled=7,total=8):
 
 def camp(mobile=False):
     ledger=load_ledger()
-    w,h=(600,430) if mobile else (1000,236)
+    w,h=(600,480) if mobile else (1000,262)
     p=[rect(12,12,w-24,h-24,stroke=BRASS,stroke_width=".7",opacity=".5"),
        text(36,48,"CURRENT CHAPTER / CAMP LEDGER",11,RUST,letter_spacing="1.3"),
        headline("ON THE TRAIL",33,104,300 if mobile else 330,44,CREAM),
        ornament(36,124,w-72 if mobile else 420,PAPER)]
-    notes=[("CAMP","RV College of Engineering"),("RIDING WITH","C++ / Python / TypeScript"),("BOUNTY","None. Honor:")]
+    seen=ledger["last_seen"]
+    notes=[("CAMP","RV College of Engineering"),("RIDING WITH","C++ / Python / TypeScript"),
+           ("LAST SEEN",f'{seen["repo"]} / {seen["when"]}'),("BOUNTY","None. Honor:")]
     for i,(label,value) in enumerate(notes):
         y=158+i*25
-        p += [text(36,y,label,10,PAPER,letter_spacing="1.2"),text(150,y,value,15,CREAM)]
-    p.append(honor(150+text_width("None. Honor:",15)+16,158+2*25-5))
+        p += [text(36,y,label,10,PAPER,letter_spacing="1.2"),text(150,y,value,15,RUST if label=="LAST SEEN" else CREAM)]
+    p.append(honor(150+text_width("None. Honor:",15)+16,158+3*25-5))
     stats=[("REPOSITORIES",ledger["public_repos"]),("FOLLOWERS",ledger["followers"]),("RIDING SINCE",ledger["since"])]
-    sx,sy=(36,268) if mobile else (522,40)
+    sx,sy=(36,294) if mobile else (522,40)
     if not mobile:
         p.append(line(492,40,492,h-40,PAPER,opacity=".3"))
     for i,(label,value) in enumerate(stats):
         x=sx+i*(176 if mobile else 152)
         p += [text(x,sy+8,label,10,PAPER,letter_spacing="1.2"),headline(str(value),x-2,sy+58,26*len(str(value)),42,CREAM,False)]
     p += [text(sx,sy+100,"MOST RIDDEN",10,PAPER,letter_spacing="1.2"),text(sx+108,sy+100," / ".join(ledger["languages"]),15,CREAM),
-          text(sx,sy+130,"LEDGER UPDATED "+ledger["updated"].upper(),9,PAPER,letter_spacing="1",opacity=".6")]
-    desc=(f"Current chapter. Camp: RV College of Engineering. Riding with C++, Python and TypeScript. Ledger: "
+          text(sx,sy+126,"NEWEST CAMP",10,PAPER,letter_spacing="1.2"),text(sx+108,sy+126,ledger["newest"],15,CREAM),
+          text(sx,sy+156,"LEDGER UPDATED "+ledger["updated"].upper(),9,PAPER,letter_spacing="1",opacity=".6")]
+    desc=(f"Current chapter. Camp: RV College of Engineering. Riding with C++, Python and TypeScript. "
+          f"Last seen riding {seen['repo']}, {seen['when'].lower()}. Newest camp: {ledger['newest']}. Ledger: "
           f"{ledger['public_repos']} public repositories, {ledger['followers']} followers, on GitHub since {ledger['since']}; "
           f"most-used languages {', '.join(ledger['languages'])}. Updated {ledger['updated']}.")
     return svg(w,h,"On the trail — camp ledger",desc,"".join(p))
@@ -713,6 +717,7 @@ def readme():
            contact,
            pic("letter", INTRO),
            pic("camp", f"On the trail — camp ledger. Camp: RV College of Engineering. Riding with C++, Python and TypeScript. {ledger['public_repos']} public repositories, {ledger['followers']} followers, on GitHub since {ledger['since']}."),
+           pic("trail", "The trail — the last year of GitHub activity drawn as hoofprints along a winding trail, with campfires on the busiest days. Redrawn nightly."),
            pic("journal", "The Journal. Four Story Missions — selected work in security, sound, signals and space.")]
     for m in MISSIONS:
         out.append(f'<a href="{m["repo"]}">\n' + pic(m["kind"], m["card_alt"]).replace("\n", "\n  ") + '\n</a>')
@@ -733,8 +738,28 @@ def readme():
     return "\n\n".join(out) + "\n"
 
 
+def trail_art():
+    """Fixed lettering and rider for the nightly trail map. The cloud job has no font, so every word it
+    shows is drawn here, on the owner's PC, and stored as finished artwork in trail-art.json."""
+    rider=horse().replace(BLACK,CREAM)
+    art={}
+    for key,(w,h,span,ago) in {"desktop":(1000,230,"A YEAR IN THE SADDLE","ONE YEAR AGO"),"mobile":(600,300,"SIX MONTHS IN THE SADDLE","SIX MONTHS AGO")}.items():
+        mobile=key=="mobile"
+        hoof=f'<path d="M-3 0 A3 3 0 1 1 3 0" fill="none" stroke="{CREAM}" stroke-width="1.4" stroke-linecap="round"/>'
+        fire=f'<path d="M0 -9 C4 -4 5 -1 3 2 C1 4 -1 4 -3 2 C-5 -1 -2 -4 0 -9 Z" fill="{RUST}"/>'
+        labels=[text(36,46,"THE TRAIL / REDRAWN NIGHTLY",11,RUST,letter_spacing="1.3"),
+                headline(span,33,84,(380 if mobile else 420),30,CREAM,False),
+                text(36,h-26,ago,9,PAPER,letter_spacing="1.2",opacity=".7"),
+                text(w-36,h-26,"TODAY",9,PAPER,text_anchor="end",letter_spacing="1.2",opacity=".7")]
+        lx,ly=(36,110) if mobile else (w/2-150,h-26)
+        labels += [group(hoof,f'translate({lx+4} {ly-3})'),text(lx+16,ly,"A DAY OF WORK",10,PAPER,letter_spacing="1"),
+                   group(fire,f'translate({lx+136} {ly})'),text(lx+148,ly,"THE BUSIEST DAYS",10,PAPER,letter_spacing="1")]
+        art[key]={"labels":"".join(labels),"rider":rider}
+    return json.dumps(art,indent=1)+"\n"
+
+
 def generate():
-    files={}
+    files={'trail-art.json':trail_art()}
     for mobile in [False,True]:
         suffix="-mobile" if mobile else ""
         files[f'hero{suffix}.svg']=hero(mobile)
@@ -772,6 +797,14 @@ def main():
     if not args.check:
         OUT.mkdir(parents=True,exist_ok=True)
     for name,content in files.items():
+        if not name.endswith('.svg'):
+            target=OUT/name
+            if args.check:
+                if not target.exists() or target.read_text(encoding='utf-8')!=content:
+                    errors.append(name)
+            else:
+                target.write_text(content,encoding='utf-8',newline='\n')
+            continue
         tree=ET.fromstring(content)
         ids=[node.attrib['id'] for node in tree.iter() if 'id' in node.attrib]
         if len(ids)!=len(set(ids)):

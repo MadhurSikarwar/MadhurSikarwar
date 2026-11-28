@@ -1,11 +1,16 @@
 {
   "public_repos": 30,
-  "followers": 19,
+  "followers": 20,
   "since": 2024,
   "languages": [
     "Python",
     "TypeScript",
     "C"
   ],
+  "last_seen": {
+    "repo": "latticelock",
+    "when": "Today"
+  },
+  "newest": "latticelock",
   "updated": "28 Nov 2026"
 }

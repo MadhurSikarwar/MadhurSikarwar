@@ -29,9 +29,17 @@ def main():
     for repo in repos:
         if not repo["fork"] and repo["language"] and repo["language"] not in MARKUP:
             counts[repo["language"]] = counts.get(repo["language"], 0) + 1
+    # The profile repository itself is left out: its own daily commits would always make it the latest.
+    work = [r for r in repos if not r["fork"] and r["name"] != USER]
+    latest = max(work, key=lambda r: r["pushed_at"])
+    newest = max(work, key=lambda r: r["created_at"])
+    today = datetime.date.today()
+    days = (today - datetime.date.fromisoformat(latest["pushed_at"][:10])).days
+    when = "Today" if days <= 0 else "Yesterday" if days == 1 else f"{days} days ago"
     ledger = {"public_repos": user["public_repos"], "followers": user["followers"], "since": int(user["created_at"][:4]),
               "languages": [name for name, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:3]],
-              "updated": datetime.date.today().strftime("%d %b %Y").lstrip("0")}
+              "last_seen": {"repo": latest["name"], "when": when}, "newest": newest["name"],
+              "updated": today.strftime("%d %b %Y").lstrip("0")}
     LEDGER.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
     print("Ledger:", ledger)
 
