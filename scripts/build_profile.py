@@ -726,7 +726,9 @@ def readme():
         out.append('<p>' + " &nbsp; ".join(btn(*link) for link in m["links"]) + '</p>\n\n<br>')
     out.append(pic("workbench", "The Satchel — tools and technologies. Systems: C, C++, Python. Data and ML: SQL, PyTorch, Transformers. Interfaces: TypeScript, React, Web Audio."))
     out.append(pic("stranger", "Stranger Missions — a disaster mesh network and a survival-horror game. Open the board below."))
-    board = ['<details>', '<summary>' + btn("board", "OPEN THE BOARD", "#").split(">", 1)[1].rsplit("</a", 1)[0] + '</summary>', '<br>']
+    # GitHub links any bare <img> to its own file, which swallows the click; inside <picture> it does not.
+    board_button = btn("board", "OPEN THE BOARD", "#").split(">", 1)[1].rsplit("</a", 1)[0]
+    board = ['<details>', f'<summary><picture>{board_button}</picture></summary>', '<br>']
     for key, name, url, body, extra in STRANGERS:
         board.append(f'<a href="{url}">\n' + pic("stranger-"+key, f"{name}: {body}").replace("\n", "\n  ") + '\n</a>')
         if extra:
