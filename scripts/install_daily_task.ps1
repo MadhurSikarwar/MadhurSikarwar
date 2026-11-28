@@ -7,7 +7,16 @@
 
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
-$python = (Get-Command python -ErrorAction Stop).Source
+# build_profile.py needs fontTools, and the first "python" on PATH may not have it.
+$candidates = @(Get-Command python -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
+$candidates += Join-Path $env:USERPROFILE "anaconda3\python.exe"
+$python = $null
+foreach ($candidate in $candidates) {
+    if (-not (Test-Path $candidate)) { continue }
+    # A failed import writes to stderr, which PowerShell 5.1 turns into an error; treat that as "not this one".
+    try { & $candidate -c "import fontTools" 2>$null; if ($LASTEXITCODE -eq 0) { $python = $candidate; break } } catch {}
+}
+if (-not $python) { throw "No Python with fontTools found. Install it with:  python -m pip install fonttools" }
 $script = Join-Path $repo "scripts\daily_update.cmd"
 
 $action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c `"`"$script`" `"$python`"`"" -WorkingDirectory $repo
