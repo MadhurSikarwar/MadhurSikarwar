@@ -1,0 +1,38 @@
+name: Redraw the trail
+
+# Nightly: redraw the contribution trail map from the public contribution calendar.
+# The job draws shapes only. All lettering is fixed artwork made locally (assets/profile/trail-art.json),
+# so no font is needed or stored here.
+on:
+  schedule:
+    - cron: "30 18 * * *" # 00:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trail
+  cancel-in-progress: false
+
+jobs:
+  trail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Redraw the trail map
+        run: python3 scripts/trail_map.py
+
+      - name: Commit if the trail changed
+        run: |
+          git add assets/profile/trail.svg assets/profile/trail-mobile.svg
+          if git diff --cached --quiet; then
+            echo "Trail unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Redraw the trail"
+          git pull --rebase
+          git push
