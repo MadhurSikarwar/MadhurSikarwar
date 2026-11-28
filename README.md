@@ -117,7 +117,7 @@
 
 <details>
 
-<summary><img src="assets/profile/btn-board.svg" alt="Open the board" width="137" height="32"></summary>
+<summary><picture><img src="assets/profile/btn-board.svg" alt="Open the board" width="137" height="32"></picture></summary>
 
 <br>
 
