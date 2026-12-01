@@ -19,7 +19,10 @@ foreach ($candidate in $candidates) {
 if (-not $python) { throw "No Python with fontTools found. Install it with:  python -m pip install fonttools" }
 $script = Join-Path $repo "scripts\daily_update.cmd"
 
-$action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c `"`"$script`" `"$python`"`"" -WorkingDirectory $repo
+# conhost --headless runs it with no window. "call" is needed: without it the script did not run under conhost.
+# Task Scheduler then reports success even if the script fails, so check output\daily.log for FAILED.
+$sys = Join-Path $env:SystemRoot "System32"
+$action = New-ScheduledTaskAction -Execute "$sys\conhost.exe" -Argument "--headless $sys\cmd.exe /d /c call `"$script`" `"$python`"" -WorkingDirectory $repo
 $trigger = New-ScheduledTaskTrigger -Daily -At 9:00PM
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 15)
 $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive
