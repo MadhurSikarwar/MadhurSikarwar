@@ -558,6 +558,7 @@ def mail_link():
     return found.group(1)
 
 LINKEDIN = "https://www.linkedin.com/in/madhur-sikarwar-025b87342/"
+PORTFOLIO = "https://portfolio-three-flame-55.vercel.app/"
 
 INTRO = ("I'm an Information Science student at RV College of Engineering. I work across C++, Python and TypeScript, "
          "from embedded networks and audio processing to applied machine learning and security systems.")
@@ -707,6 +708,7 @@ def readme():
         return f'<a href="{url}"><img src="assets/profile/btn-{key}.svg" alt="{escape(label.capitalize(), quote=True)}" width="{round(w*32/44)}" height="32"></a>'
 
     contact = ('<p align="center">\n'
+               f'  <a href="{PORTFOLIO}"><img src="assets/profile/contact-portfolio.svg" alt="Portfolio — my website" width="110" height="32"></a> &nbsp;\n'
                f'  <a href="{mail_link()}"><img src="assets/profile/contact-email.svg" alt="Post Office — email me" width="110" height="32"></a> &nbsp;\n'
                f'  <a href="{LINKEDIN}"><img src="assets/profile/contact-linkedin.svg" alt="LinkedIn" width="110" height="32"></a> &nbsp;\n'
                f'  <a href="{PROFILE}?tab=repositories"><img src="assets/profile/contact-github.svg" alt="Compendium — GitHub repositories" width="110" height="32"></a>\n'
@@ -772,7 +774,7 @@ def generate():
         files[f'camp{suffix}.svg']=camp(mobile)
         files[f'stranger{suffix}.svg']=stranger(mobile)
         files[f'footer{suffix}.svg']=footer(mobile)
-    for name,label in [("email","POST OFFICE"),("linkedin","LINKEDIN"),("github","COMPENDIUM")]:
+    for name,label in [("portfolio","PORTFOLIO"),("email","POST OFFICE"),("linkedin","LINKEDIN"),("github","COMPENDIUM")]:
         files[f'contact-{name}.svg']=button(label)
     files.update(themed_files())
     return files

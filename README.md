@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="https://portfolio-three-flame-55.vercel.app/"><img src="assets/profile/contact-portfolio.svg" alt="Portfolio — my website" width="110" height="32"></a> &nbsp;
   <a href="mailto:madhurrishis.is24@rvce.edu.in"><img src="assets/profile/contact-email.svg" alt="Post Office — email me" width="110" height="32"></a> &nbsp;
   <a href="https://www.linkedin.com/in/madhur-sikarwar-025b87342/"><img src="assets/profile/contact-linkedin.svg" alt="LinkedIn" width="110" height="32"></a> &nbsp;
   <a href="https://github.com/MadhurSikarwar?tab=repositories"><img src="assets/profile/contact-github.svg" alt="Compendium — GitHub repositories" width="110" height="32"></a>
@@ -145,6 +146,7 @@
 </picture>
 
 <p align="center">
+  <a href="https://portfolio-three-flame-55.vercel.app/"><img src="assets/profile/contact-portfolio.svg" alt="Portfolio — my website" width="110" height="32"></a> &nbsp;
   <a href="mailto:madhurrishis.is24@rvce.edu.in"><img src="assets/profile/contact-email.svg" alt="Post Office — email me" width="110" height="32"></a> &nbsp;
   <a href="https://www.linkedin.com/in/madhur-sikarwar-025b87342/"><img src="assets/profile/contact-linkedin.svg" alt="LinkedIn" width="110" height="32"></a> &nbsp;
   <a href="https://github.com/MadhurSikarwar?tab=repositories"><img src="assets/profile/contact-github.svg" alt="Compendium — GitHub repositories" width="110" height="32"></a>
