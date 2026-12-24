@@ -21,7 +21,7 @@
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/profile/camp-mobile.svg">
-  <img src="assets/profile/camp.svg" alt="On the trail — camp ledger. Camp: RV College of Engineering. Riding with C++, Python and TypeScript. 30 public repositories, 20 followers, on GitHub since 2024." width="100%">
+  <img src="assets/profile/camp.svg" alt="On the trail — camp ledger. Camp: RV College of Engineering. Riding with C++, Python and TypeScript. 31 public repositories, 20 followers, on GitHub since 2024." width="100%">
 </picture>
 
 <picture>

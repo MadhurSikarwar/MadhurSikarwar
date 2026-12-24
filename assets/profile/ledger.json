@@ -1,16 +1,16 @@
 {
-  "public_repos": 30,
+  "public_repos": 31,
   "followers": 20,
   "since": 2024,
   "languages": [
     "Python",
     "TypeScript",
-    "JavaScript"
+    "C++"
   ],
   "last_seen": {
-    "repo": "C---Java-Code-Reviewer",
-    "when": "12 days ago"
+    "repo": "audio-encoder",
+    "when": "Today"
   },
-  "newest": "latticelock",
+  "newest": "audio-encoder",
   "updated": "24 Dec 2026"
 }
