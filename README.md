@@ -31,7 +31,7 @@
 
 <picture>
   <source media="(max-width: 640px)" srcset="assets/profile/journal-mobile.svg">
-  <img src="assets/profile/journal.svg" alt="The Journal. Four Story Missions — selected work in security, sound, signals and space." width="100%">
+  <img src="assets/profile/journal.svg" alt="The Journal. Five Story Missions — selected work in security, sound, signals and space." width="100%">
 </picture>
 
 <a href="https://github.com/MadhurSikarwar/latticelock">
@@ -103,6 +103,24 @@
 </a>
 
 <p><a href="https://github.com/MadhurSikarwar/GDGSpaceTech"><img src="assets/profile/btn-files.svg" alt="Open mission files" width="156" height="32"></a> &nbsp; <a href="https://www.youtube.com/watch?v=Be4tBh7HUjg"><img src="assets/profile/btn-replay.svg" alt="Replay the mission" width="161" height="32"></a></p>
+
+<br>
+
+<a href="https://github.com/MadhurSikarwar/yosegi">
+<picture>
+    <source media="(max-width: 640px)" srcset="assets/profile/yosegi-mobile.svg">
+    <img src="assets/profile/yosegi.svg" alt="Yosegi — a native audio workstation. A hexagon of fitted wood tiles, the project&#x27;s icon, sits between mixer faders above a drawn waveform." width="100%">
+  </picture>
+</a>
+
+<a href="https://github.com/MadhurSikarwar/yosegi">
+<picture>
+    <source media="(max-width: 640px)" srcset="assets/profile/notes-yosegi-mobile.svg">
+    <img src="assets/profile/notes-yosegi.svg" alt="Mission notes for Yosegi. A native digital audio workstation for Windows and Linux, for recording, editing, mixing and mastering. One C++20 program built with JUCE, with no browser engine and no server. It has a multitrack timeline, spectrogram repair, song separation with neural networks, 22 effects, VST3 plugins, loudness metering and export to WAV, FLAC, MP3, AAC, Opus or video. Field record: A mix with no effects leaves the samples as they are, and playing gives the same bits as exporting. It is version 0.1.0: computers have tested it a lot and people hardly at all, and the Windows installer is not signed yet. Outfit: C++20 · JUCE · FFmpeg · Demucs · VST3." width="100%">
+  </picture>
+</a>
+
+<p><a href="https://github.com/MadhurSikarwar/yosegi"><img src="assets/profile/btn-files.svg" alt="Open mission files" width="156" height="32"></a> &nbsp; <a href="https://github.com/MadhurSikarwar/yosegi/releases/tag/v0.1.0"><img src="assets/profile/btn-download.svg" alt="Download it" width="115" height="32"></a></p>
 
 <br>
 

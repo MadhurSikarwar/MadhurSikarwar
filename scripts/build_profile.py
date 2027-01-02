@@ -393,16 +393,54 @@ def star_chart():
     return "".join(p)
 
 
+def marquetry():
+    """Yosegi is Japanese wood marquetry: small pieces of different woods fitted into one pattern.
+    Three faces of a hexagon (the project's icon), each cut into a 3 x 3 grid of fitted tiles."""
+    p=[]
+    R=92
+    v=[(R*math.cos(math.radians(-90+60*k)),R*math.sin(math.radians(-90+60*k))) for k in range(6)]
+    faces=[((0,0),v[5],v[1]),((0,0),v[1],v[3]),((0,0),v[3],v[5])]
+    n=3
+    for (ox,oy),(ux,uy),(vx,vy) in faces:
+        def at(i,j):
+            return (ox+ux*i/n+vx*j/n, oy+uy*i/n+vy*j/n)
+        for i in range(n):
+            for j in range(n):
+                corners=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)]
+                d="M"+" L".join(f"{x:.1f} {y:.1f}" for x,y in corners)+" Z"
+                tone=(i+j)%3
+                fill,op=((PAPER,"1"),(INK,".2"),(INK,".06"))[tone]
+                p.append(f'<path d="{d}" fill="{fill}" fill-opacity="{op}" stroke="{INK}" stroke-width=".8"/>')
+                for f in (.33,.66):
+                    a,b=at(i,j+f),at(i+1,j+f)
+                    p.append(line(a[0],a[1],b[0],b[1],INK,stroke_width=".4",opacity=".35"))
+    p.append(path("M"+" L".join(f"{x:.1f} {y:.1f}" for x,y in v)+" Z",INK,stroke_width="1.8"))
+    # Mixer faders either side of the hexagon.
+    for x,knobs in [(-178,(-20,22,-48)),(178,(10,-32,36))]:
+        for k,ky in enumerate(knobs):
+            fx=x+(-1 if x<0 else 1)*k*20
+            p += [line(fx,-70,fx,70,INK,stroke_width=".8",opacity=".7"),rect(fx-8,ky-4,16,8,PAPER,stroke=INK,stroke_width="1")]
+    # The mix, drawn as a waveform that rises and falls.
+    pts=[]
+    for j in range(96):
+        env=abs(math.sin(j/95*math.pi*3))**.7
+        pts.append((-210+j*4.4,138+math.sin(j*.55)*22*env))
+    p += [path(points_path(pts),FADED,stroke_width=".65"),path(points_path(pts),RED,stroke_width="1.4",**{"class":"trace"})]
+    p += [text(-204,-137,"wood, cut and fitted.",13,FADED,"italic"),text(88,176,"a mix, bit for bit.",13,FADED,"italic")]
+    return "".join(p)
+
+
 def journal_card(kind, mobile=False):
     dark=kind=="orbitwatch"
-    reverse=kind=="swarlaya"
+    reverse=kind in ("swarlaya","yosegi")
     w,h=(600,690) if mobile else (1000,430)
     record=RECORDS[kind]
     title,eyebrow,subtitle,detail={
         "latticelock":("LATTICELOCK","STORY MISSION / POST-QUANTUM SECURITY","Revoke access. Verify the decision.","ML-KEM-768 / ML-DSA-65"),
         "swarlaya":("SWARLAYA","STORY MISSION / INDIAN CLASSICAL MUSIC","Pitch. Tempo. Taal. Riyaz.","WEB AUDIO / C++ / DEMUCS"),
         "finbert":("FINBERT","STORY MISSION / FINANCIAL NLP","Indian headlines, in market context.","PYTORCH / TRANSFORMERS / FASTAPI"),
-        "orbitwatch":("ORBITWATCH","STORY MISSION / GDG SPACETECH","Satellites. Debris. Close approaches.","SGP4 / CESIUMJS / SHARDED DATA")
+        "orbitwatch":("ORBITWATCH","STORY MISSION / GDG SPACETECH","Satellites. Debris. Close approaches.","SGP4 / CESIUMJS / SHARDED DATA"),
+        "yosegi":("YOSEGI","STORY MISSION / AUDIO WORKSTATION","Record. Edit. Mix. Master.","C++20 / JUCE / WINDOWS + LINUX")
     }[kind]
     color=CREAM if dark else INK
     muted=PAPER if dark else FADED
@@ -419,7 +457,7 @@ def journal_card(kind, mobile=False):
         p.append(text(x,h-39,detail,11,muted,"typewriter",letter_spacing=".7"))
         vx,vy,scale=(260,224,.91) if reverse else (754,218,.94)
         p.append(text(x,253,record,13,RUST if dark else RED,letter_spacing=".6"))
-    visual={"latticelock":vault,"swarlaya":tanpura,"finbert":broadsheet,"orbitwatch":star_chart}[kind]()
+    visual={"latticelock":vault,"swarlaya":tanpura,"finbert":broadsheet,"orbitwatch":star_chart,"yosegi":marquetry}[kind]()
     p.append(group(visual,f'translate({vx} {vy}) scale({scale})'))
     if not mobile and kind=="latticelock":
         p.append(group(group(seal("AUDITABLE"),cls="stamp"),'translate(388 315) rotate(-13)'))
@@ -434,6 +472,7 @@ RECORDS={
     "swarlaya":"FIELD RECORD: EXPORTS RENDER ~70X REAL TIME",
     "finbert":"FIELD RECORD: 70% TO 97.5% ON 40 INDIAN HEADLINES",
     "orbitwatch":"FIELD RECORD: 34,907 OBJECTS IN EARTH ORBIT",
+    "yosegi":"FIELD RECORD: EXPORT MATCHES PLAYBACK, BIT FOR BIT",
 }
 
 
@@ -521,10 +560,10 @@ def social(kind):
 
 def divider(mobile=False):
     w,h=(600,108) if mobile else (1000,112)
-    p=[headline("THE JOURNAL",30,61,400,40,CREAM),text(32,88,"FOUR STORY MISSIONS / SELECTED WORK",11,PAPER,"typewriter",letter_spacing="1.2")]
+    p=[headline("THE JOURNAL",30,61,400,40,CREAM),text(32,88,"FIVE STORY MISSIONS / SELECTED WORK",11,PAPER,"typewriter",letter_spacing="1.2")]
     if not mobile:
         p += [line(663,52,966,52,RUST,stroke_width="2"),text(966,87,"SECURITY / SOUND / SIGNALS / SPACE",10,PAPER,"typewriter",text_anchor="end",letter_spacing=".6")]
-    return svg(w,h,"The journal — story missions","Selected work: LatticeLock, Swarlaya, FinBERT and OrbitWatch.","".join(p))
+    return svg(w,h,"The journal — story missions","Selected work: LatticeLock, Swarlaya, FinBERT, OrbitWatch and Yosegi.","".join(p))
 
 
 def workbench(mobile=False):
@@ -593,6 +632,13 @@ MISSIONS = [
          outfit="Python · Flask · MySQL · MongoDB · CesiumJS", credits="Ridden with Mayur M Deekshith.",
          links=[("files", "OPEN MISSION FILES", f"{PROFILE}/GDGSpaceTech"), ("replay", "REPLAY THE MISSION", "https://www.youtube.com/watch?v=Be4tBh7HUjg")],
          screen_alt="OrbitWatch's interactive solar-system view showing the Sun, planetary orbits and time controls, captured from the local frontend."),
+    dict(kind="yosegi", name="Yosegi", repo=f"{PROFILE}/yosegi",
+         card_alt="Yosegi — a native audio workstation. A hexagon of fitted wood tiles, the project's icon, sits between mixer faders above a drawn waveform.",
+         job="A native digital audio workstation for Windows and Linux, for recording, editing, mixing and mastering. One C++20 program built with JUCE, with no browser engine and no server. It has a multitrack timeline, spectrogram repair, song separation with neural networks, 22 effects, VST3 plugins, loudness metering and export to WAV, FLAC, MP3, AAC, Opus or video.",
+         record="A mix with no effects leaves the samples as they are, and playing gives the same bits as exporting. It is version 0.1.0: computers have tested it a lot and people hardly at all, and the Windows installer is not signed yet.",
+         outfit="C++20 · JUCE · FFmpeg · Demucs · VST3", credits="",
+         links=[("files", "OPEN MISSION FILES", f"{PROFILE}/yosegi"), ("download", "DOWNLOAD IT", f"{PROFILE}/yosegi/releases/tag/v0.1.0")],
+         screen_alt="Yosegi with a six-track song: the timeline above, effects on the right and the mixer below."),
 ]
 
 STRANGERS = [
@@ -720,7 +766,7 @@ def readme():
            pic("letter", INTRO),
            pic("camp", f"On the trail — camp ledger. Camp: RV College of Engineering. Riding with C++, Python and TypeScript. {ledger['public_repos']} public repositories, {ledger['followers']} followers, on GitHub since {ledger['since']}."),
            pic("trail", "The trail — the last year of GitHub activity drawn as hoofprints along a winding trail, with campfires on the busiest days. Redrawn nightly."),
-           pic("journal", "The Journal. Four Story Missions — selected work in security, sound, signals and space.")]
+           pic("journal", "The Journal. Five Story Missions — selected work in security, sound, signals and space.")]
     for m in MISSIONS:
         out.append(f'<a href="{m["repo"]}">\n' + pic(m["kind"], m["card_alt"]).replace("\n", "\n  ") + '\n</a>')
         notes_alt = f"Mission notes for {m['name']}. {m['job']} Field record: {m['record']} Outfit: {m['outfit']}. {m['credits']}".strip()
@@ -768,7 +814,7 @@ def generate():
         suffix="-mobile" if mobile else ""
         files[f'hero{suffix}.svg']=hero(mobile)
         files[f'journal{suffix}.svg']=divider(mobile)
-        for name in ["latticelock","swarlaya","finbert","orbitwatch"]:
+        for name in [m["kind"] for m in MISSIONS]:
             files[f'{name}{suffix}.svg']=journal_card(name,mobile)
         files[f'workbench{suffix}.svg']=workbench(mobile)
         files[f'camp{suffix}.svg']=camp(mobile)
@@ -793,7 +839,7 @@ def main():
     if args.social:
         social_dir=ROOT/'output'/'social'
         social_dir.mkdir(parents=True,exist_ok=True)
-        for kind in ["latticelock","swarlaya","finbert","orbitwatch"]:
+        for kind in [m["kind"] for m in MISSIONS]:
             (social_dir/f'{kind}.svg').write_text(social(kind),encoding='utf-8',newline='\n')
         print('Social previews written to',social_dir)
     files=generate()
